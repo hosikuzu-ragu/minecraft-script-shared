@@ -49,6 +49,24 @@ npm run check:tools  # 生成ツール
   `tools/generate-types-n-signals.ts` の例外表に codify する。
 - API バージョンが上がったら `generated/stable-<版>/` を作り直し、shared のタグを切る。
 
+## beta ライン
+対象: `@minecraft/server@2.14.0-beta.1.27.0-preview.20`（ゲーム 1.27.0 preview 系、
+対応する `@minecraft/server-ui` は `2.6.0-beta.1.27.0-preview.20`）。
+
+- EventManager の beta 生成層（`generated/beta/`）は、このバージョンの
+  index.d.ts から再生成済みで、beta 型での検証（tsc 0 エラー）も通っている。
+- Scheduler / CustomCommandManager も同じ beta 型で検証済み（0 エラー）。
+  部品自体はライン共通で、beta 専用の分岐はない。
+- 消費側（HSKZ-utilities 等）は beta エントリを import する:
+  ```ts
+  import { eventManager } from "@hosikuzu/shared/core/EventManager/beta";
+  ```
+- beta ライン向けタグは `v2.14.0-beta.1.27.0-1`（形式は「タグの付け方」参照。
+  `-preview.20` までの完全な版文字列は生成ファイルのヘッダに記録している）。
+- パック側の devDependencies では beta を **exact に固定** すること
+  （`^` を付けると別の preview に飛ぶ）:
+  `"@minecraft/server": "2.14.0-beta.1.27.0-preview.20"`
+
 ## Scheduler（src/core/Scheduler/）
 tick 間隔ごとにコールバックを実行する簡易スケジューラ。元は HSKZ-utilities の
 `scripts/core/Scheduler/main.js`。依存は `@minecraft/server` のみ。

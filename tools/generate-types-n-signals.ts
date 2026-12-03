@@ -21,11 +21,14 @@
  *   4. signals.ts が EventRegistry.ts を相対 import する前提のパス
  *      （"../../EventRegistry.ts" = generated/<ライン>/ から見た位置）を埋め込んでいる。
  *      出力先の階層を変える場合はここも合わせること。
- *   5. シグナル名からイベント型名を機械的に導けない2件に例外表を追加した
+ *   5. シグナル名からイベント型名を機械的に導けない件に例外表を追加した
  *      （EVENT_TYPE_SPECIAL_CASES）。元の JS 版は末尾の "Signal" を落とすだけで、
  *      ShutdownBeforeEvent のような実在しない型名を生成してしまう。
- *      既存の types.js ではこの2件だけ正しい名前（ShutdownEvent / StartupEvent）に
- *      なっていたため、手修正されていたとみられる。その実績に合わせた。
+ *      既存の types.js では Shutdown / Startup の2件だけ正しい名前
+ *      （ShutdownEvent / StartupEvent）になっていたため、手修正されていたと
+ *      みられる。その実績に合わせた。2026-12-03 の beta 再生成では
+ *      ServerMessageAfterEventSignal → MessageReceiveAfterEvent を追加
+ *      （シグナル側だけ改名され、イベント型は据え置きだったため）。
  *
  * 実行方法（例）: tsx 等の TS ランナーで本ファイルを実行する。
  * このファイル自体は移植時の検証対象外（@types/node 前提の開発 PC 用）。
@@ -54,6 +57,10 @@ const text = fs.readFileSync(dtsPath, "utf8");
 const EVENT_TYPE_SPECIAL_CASES: Record<string, string> = {
   ShutdownBeforeEventSignal: "ShutdownEvent",
   StartupBeforeEventSignal: "StartupEvent",
+  // 2.14.0-beta.1.27.0-preview.20 で確認: シグナルクラスだけ
+  // ServerMessageAfterEventSignal に改名されたが、イベント型は
+  // MessageReceiveAfterEvent のまま（subscribe の引数型で確認）。
+  ServerMessageAfterEventSignal: "MessageReceiveAfterEvent",
 };
 
 function extractEvents(className: string): ExtractedEvent[] {
