@@ -1,0 +1,1 @@
+{"exclude":[],"extends":"./tsconfig.json","include":["src/core/EventManager/EventRegistry.ts","src/core/EventManager/factory.ts","src/core/EventManager/index.ts","src/core/EventManager/beta.ts","src/core/EventManager/generated/beta"]}
