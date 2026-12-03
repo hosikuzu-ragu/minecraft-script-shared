@@ -48,3 +48,52 @@ npm run check:tools  # 生成ツール
 - 生成スクリプトの穴（ShutdownBeforeEvent のような誤変換）は手修正に頼らず、
   `tools/generate-types-n-signals.ts` の例外表に codify する。
 - API バージョンが上がったら `generated/stable-<版>/` を作り直し、shared のタグを切る。
+
+## Scheduler（src/core/Scheduler/）
+tick 間隔ごとにコールバックを実行する簡易スケジューラ。元は HSKZ-utilities の
+`scripts/core/Scheduler/main.js`。依存は `@minecraft/server` のみ。
+
+```ts
+import { TaskScheduler } from "@hosikuzu/shared/core/Scheduler";
+
+const id = TaskScheduler.register(() => { /* 毎tick実行 */ });        // interval 省略時 = 1
+const id2 = TaskScheduler.register(() => { /* 20tickごと */ }, 20);
+TaskScheduler.delete(id); // 解除
+```
+
+※ import した時点で `system.runInterval` が回り始める（元の設計どおり）。
+
+## CustomCommandManager（src/core/CustomCommandManager/）
+カスタムコマンドの登録を組み立てる Builder。元は HSKZ-utilities の
+`scripts/core/CustomCommandManager/`。
+
+**現行の正式実装は `CustomCommandBuilder`（main.ts）**。manager.ts の
+`CustomCommandManager` / `CustomCommandBuilderV2` は **WIP（未完成）** なので
+使わないこと（設計意図と既知の不整合は manager.ts の冒頭コメント参照）。
+
+### 名前空間の渡し方（globalConfig 非依存）
+元は pack 側の `globalConfig.NAME_SPACE` を読んでいたが、shared では
+pack 側がエントリ冒頭で1回 `setCustomCommandNameSpace()` を呼んで渡す:
+
+```ts
+import {
+  CustomCommandBuilder,
+  setCustomCommandNameSpace,
+} from "@hosikuzu/shared/core/CustomCommandManager";
+
+setCustomCommandNameSpace("hkutilv2"); // パックの名前空間
+
+new CustomCommandBuilder()
+  .setName("mycommand") // → "hkutilv2:mycommand" として登録される
+  .setDescription("説明")
+  .setPermissionLevel(CommandPermissionLevel.GameDirectors)
+  .string("text")
+  .handler((origin, text) => CustomCommandBuilder.success(`got: ${text}`))
+  .register();
+```
+
+- 名前空間を設定しないまま組み立てると名前が `":コマンド名"` になるので、
+  コマンドを組み立てる前に必ず設定すること。
+- デフォルト設定は元のまま: `cheatsRequired: true`
+  （`CustomCommandConfig.defaultSettings`。Builder ごとに
+  `.setCheatsRequired(false)` で上書きできる）。

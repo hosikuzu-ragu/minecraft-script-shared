@@ -1,7 +1,11 @@
 // 共通 core の置き場。
-// - EventManager は src/core/EventManager/ に実装済み。
-//   パック側はライン別のサブパスから import する:
+// パック側は各部品のサブパスから import する（ここでは re-export しない。
+// Scheduler は import 時点で runInterval が回り始め、CustomCommandManager は
+// startup を購読するなど、読み込み自体に副作用がある部品を含むため、
+// ルート経由で全部入りになるのを避けている）。
+// - EventManager: ライン別のサブパスから import する:
 //     "@hosikuzu/shared/core/EventManager/stable"（stable 2.10.0 ライン）
 //     "@hosikuzu/shared/core/EventManager/beta"（beta ライン）
-// - その他の土台処理は既存パックから順次ここへ集約していく。
+// - Scheduler: "@hosikuzu/shared/core/Scheduler"
+// - CustomCommandManager: "@hosikuzu/shared/core/CustomCommandManager"
 export {};
