@@ -18,8 +18,8 @@ Minecraft Bedrock Script API 用の共通コード（core / utils）。
 タグは「時系列のバージョン」ではなく「**どの API ライン向けか**」のラベル。
 形式: `v<対象 @minecraft/server のバージョン>-<shared 側の改訂番号>`
 - stable: `v2.10.0-1`、`v2.10.0-2`…（API が上がれば `v2.11.0-1` から）
-- beta: `v<beta の API 部分>-beta.<ゲーム版>-<改訂>`、例 `v2.14.0-beta.1.27.0-1`。
-  beta の完全な版文字列（-preview.<連番> まで）は生成ファイルのヘッダに残す。
+- beta: `v<beta の API 部分>-beta.<ゲーム版>-<改訂>`、例 `v2.12.0-beta.1.26.66-1`。
+  beta の完全な版文字列（-stable や -preview.<連番> まで）は生成ファイルのヘッダに残す。
 - **古いライン向けのタグを後から出すのは問題ない**（例: v2.10.0-1 の後に
   v2.4.0-1）。git のタグはただの名前で、利用側はタグを exact に指定するため。
   ただし GitHub Releases の「Latest」は公開順で付くので、旧ライン向けは
@@ -50,8 +50,9 @@ npm run check:tools  # 生成ツール
 - API バージョンが上がったら `generated/stable-<版>/` を作り直し、shared のタグを切る。
 
 ## beta ライン
-対象: `@minecraft/server@2.14.0-beta.1.27.0-preview.20`（ゲーム 1.27.0 preview 系、
-対応する `@minecraft/server-ui` は `2.6.0-beta.1.27.0-preview.20`）。
+対象: `@minecraft/server@2.12.0-beta.1.26.66-stable`（ゲーム 1.26.66 安定版
+＋ Beta API のライン、対応する `@minecraft/server-ui` は
+`2.4.0-beta.1.26.66-stable`）。
 
 - EventManager の beta 生成層（`generated/beta/`）は、このバージョンの
   index.d.ts から再生成済みで、beta 型での検証（tsc 0 エラー）も通っている。
@@ -61,11 +62,12 @@ npm run check:tools  # 生成ツール
   ```ts
   import { eventManager } from "@hosikuzu/shared/core/EventManager/beta";
   ```
-- beta ライン向けタグは `v2.14.0-beta.1.27.0-1`（形式は「タグの付け方」参照。
-  `-preview.20` までの完全な版文字列は生成ファイルのヘッダに記録している）。
+- beta ライン向けタグは `v2.12.0-beta.1.26.66-1`（形式は「タグの付け方」参照。
+  完全な版文字列 `2.12.0-beta.1.26.66-stable` は生成ファイルのヘッダに
+  記録している）。
 - パック側の devDependencies では beta を **exact に固定** すること
-  （`^` を付けると別の preview に飛ぶ）:
-  `"@minecraft/server": "2.14.0-beta.1.27.0-preview.20"`
+  （`^` を付けると別の版に飛ぶ）:
+  `"@minecraft/server": "2.12.0-beta.1.26.66-stable"`
 
 ## Scheduler（src/core/Scheduler/）
 tick 間隔ごとにコールバックを実行する簡易スケジューラ。元は HSKZ-utilities の
