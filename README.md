@@ -10,8 +10,9 @@ Minecraft Bedrock Script API 用の共通コード（core / utils）。
 ## 配布のルール
 - TS ソースのまま配る（ビルド済み JS は配らない）。取り込む側の esbuild が
   パックのバンドル時に一緒にコンパイルする。
-- `@minecraft/server` 等は peerDependencies。実物はゲームが提供し、
-  バンドル側で external になる前提。
+- `@minecraft/server` 等の実物はゲームが提供し、バンドル側で external
+  になる前提。型も実体も常に消費側パックが供給する（下記「@minecraft/*
+  の供給は消費側の責任」参照）。
 - 各パックは好きなタイミングでタグを更新して追随する。
 
 ### タグの付け方（2026-12-03 決定）
@@ -26,6 +27,18 @@ Minecraft Bedrock Script API 用の共通コード（core / utils）。
   Release を作らずタグだけにすると誤認がない。
 - `package.json` の version は対象 API バージョンに寄せる（改訂番号はタグのみ）。
 - 両ライン同時更新の時は、同じコミットに両方のタグを付けてよい。
+
+### @minecraft/* の供給は消費側の責任
+- shared は **peerDependencies を持たない**。shared の TS ソースは消費側
+  パックのプロジェクト内でコンパイルされるため、`@minecraft/*` の型と
+  実体は常にパック側が供給すれば足りる。
+- 消費側は `@minecraft/*` を自パックのラインに合わせて入れること:
+  - stable ライン: `@minecraft/server ^2.10.0` のように範囲指定
+  - beta ライン: `@minecraft/server 2.12.0-beta.1.26.66-stable` のように
+    **exact 固定**
+- peer 範囲では prerelease 版を正しく表現できず、beta ラインの exact
+  固定と競合して npm の ERESOLVE になるため、peerDependencies は
+  意図的に置いていない（過去に置いていたが除去した）。
 
 ## 型チェック
 ```
