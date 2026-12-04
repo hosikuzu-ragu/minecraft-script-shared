@@ -7,6 +7,11 @@ Minecraft Bedrock Script API 用の共通コード（core / utils）。
 "@hosikuzu/shared": "github:hosikuzu-ragu/minecraft-script-shared#v0.1.0"
 ```
 
+> **beta ラインは 2026-12-04 に `minecraft-beta-script-shared` リポジトリへ
+> 分離した。** このリポジトリは stable ライン専用。beta 向けのタグ
+> （v2.12.0-beta.1.26.66-1 / -2）は分離前の履歴としてここに残っているが、
+> 今後の beta リリースは分離先で行う。
+
 ## 配布のルール
 - TS ソースのまま配る（ビルド済み JS は配らない）。取り込む側の esbuild が
   パックのバンドル時に一緒にコンパイルする。
