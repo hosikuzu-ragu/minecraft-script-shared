@@ -1,1 +1,17 @@
-{"exclude":[],"extends":"./tsconfig.json","include":["src/core/EventManager/EventRegistry.ts","src/core/EventManager/factory.ts","src/core/EventManager/index.ts","src/core/EventManager/beta.ts","src/core/EventManager/generated/beta"]}
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@minecraft/server": ["./node_modules/@minecraft/server-beta"],
+      "@minecraft/server-ui": ["./node_modules/@minecraft/server-ui-beta"]
+    }
+  },
+  "exclude": [],
+  "include": [
+    "src/core/EventManager/EventRegistry.ts",
+    "src/core/EventManager/factory.ts",
+    "src/core/EventManager/index.ts",
+    "src/core/EventManager/beta.ts",
+    "src/core/EventManager/generated/beta"
+  ]
+}

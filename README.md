@@ -44,9 +44,17 @@ Minecraft Bedrock Script API 用の共通コード（core / utils）。
 ```
 npm install
 npm run check        # stable ライン（@minecraft/server 2.10.0 の型で検証）
-npm run check:beta   # beta ライン（beta 版 d.ts が手元にある環境用）
+npm run check:beta   # beta ライン（beta 版の型で検証）
 npm run check:tools  # 生成ツール
 ```
+
+beta の型は devDependencies の npm エイリアスで同居させている:
+`@minecraft/server-beta` = `npm:@minecraft/server@2.12.0-beta.1.26.66-stable`
+（server-ui も同様）。`tsconfig.beta.json` の `paths` が
+`@minecraft/server` をそちらへ向けるので、1つの clone で両ラインの検証が
+正しい型で回る。beta の世代が上がったらエイリアスの版も一緒に上げること。
+（消費側パックには devDependencies は入らないため、この同居はパック側に
+影響しない）
 
 ## EventManager（src/core/EventManager/）
 実装はライン共通で1本。生成層（types / signals）だけが API バージョンごとに違う。
