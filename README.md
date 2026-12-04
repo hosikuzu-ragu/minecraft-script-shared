@@ -33,7 +33,7 @@ Minecraft Bedrock Script API 用の共通コード（core / utils）。
   パックのプロジェクト内でコンパイルされるため、`@minecraft/*` の型と
   実体は常にパック側が供給すれば足りる。
 - 消費側は `@minecraft/*` を自パックのラインに合わせて入れること:
-  - stable ライン: `@minecraft/server ^2.10.0` のように範囲指定
+  - stable ライン: `@minecraft/server ^2.11.0` のように範囲指定
   - beta ライン: `@minecraft/server 2.12.0-beta.1.26.66-stable` のように
     **exact 固定**
 - peer 範囲では prerelease 版を正しく表現できず、beta ラインの exact
@@ -43,7 +43,7 @@ Minecraft Bedrock Script API 用の共通コード（core / utils）。
 ## 型チェック
 ```
 npm install
-npm run check        # stable ライン（@minecraft/server 2.10.0 の型で検証）
+npm run check        # stable ライン（@minecraft/server 2.11.0 の型で検証）
 npm run check:beta   # beta ライン（beta 版の型で検証）
 npm run check:tools  # 生成ツール
 ```

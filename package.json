@@ -1,6 +1,6 @@
 {
   "devDependencies": {
-    "@minecraft/server": "^2.10.0",
+    "@minecraft/server": "^2.11.0",
     "@minecraft/server-beta": "npm:@minecraft/server@2.12.0-beta.1.26.66-stable",
     "@minecraft/server-ui": "^2.2.0",
     "@minecraft/server-ui-beta": "npm:@minecraft/server-ui@2.4.0-beta.1.26.66-stable",
@@ -28,5 +28,5 @@
   },
   "type": "module",
   "types": "src/index.ts",
-  "version": "2.10.0"
+  "version": "2.11.0"
 }
