@@ -4,7 +4,7 @@ Minecraft Bedrock Script API 用の共通コード（core / utils）。
 各パックからは git 依存で取り込む:
 
 ```json
-"@hosikuzu/shared": "github:hosikuzu-ragu/minecraft-script-shared#v0.1.0"
+"@hosikuzu/shared": "github:hosikuzu-ragu/minecraft-script-shared#v2.12.0-2"
 ```
 
 > **beta ラインは 2026-12-04 に `minecraft-beta-script-shared` リポジトリへ
@@ -110,12 +110,17 @@ TaskScheduler.delete(id); // 解除
 ※ import した時点で `system.runInterval` が回り始める（元の設計どおり）。
 
 ## CustomCommandManager（src/core/CustomCommandManager/）
-カスタムコマンドの登録を組み立てる Builder。元は HSKZ-utilities の
+カスタムコマンドの定義と登録。元は HSKZ-utilities の
 `scripts/core/CustomCommandManager/`。
 
-**現行の正式実装は `CustomCommandBuilder`（main.ts）**。manager.ts の
-`CustomCommandManager` / `CustomCommandBuilderV2` は **WIP（未完成）** なので
-使わないこと（設計意図と既知の不整合は manager.ts の冒頭コメント参照）。
+2027-01-01 に v2 構成へ分離した（**破壊的変更**。v2.12.0-2 以降）:
+- `builder.ts` の `CustomCommandBuilder`: 定義の組み立て専用。
+  `build()` で即時検証する。旧 `CustomCommandBuilder.prototype.register()`
+  は廃止した。
+- `manager.ts` の `CustomCommandManager`: `startup` 購読と一括登録。
+  `register(builder)` / `registerAll(...builders)` で登録する。
+- WIP だった `CustomCommandBuilderV2` の re-export も廃止した。
+  ピンを上げるパックは登録箇所の移行が必要。
 
 ### 名前空間の渡し方（globalConfig 非依存）
 元は pack 側の `globalConfig.NAME_SPACE` を読んでいたが、shared では
@@ -124,18 +129,20 @@ pack 側がエントリ冒頭で1回 `setCustomCommandNameSpace()` を呼んで�
 ```ts
 import {
   CustomCommandBuilder,
+  CustomCommandManager,
   setCustomCommandNameSpace,
 } from "@hosikuzu/shared/core/CustomCommandManager";
 
 setCustomCommandNameSpace("hkutilv2"); // パックの名前空間
 
-new CustomCommandBuilder()
-  .setName("mycommand") // → "hkutilv2:mycommand" として登録される
-  .setDescription("説明")
-  .setPermissionLevel(CommandPermissionLevel.GameDirectors)
-  .string("text")
-  .handler((origin, text) => CustomCommandBuilder.success(`got: ${text}`))
-  .register();
+CustomCommandManager.register(
+  new CustomCommandBuilder()
+    .setName("mycommand") // → "hkutilv2:mycommand" として登録される
+    .setDescription("説明")
+    .setPermissionLevel(CommandPermissionLevel.GameDirectors)
+    .string("text")
+    .handler((origin, text) => CustomCommandBuilder.success(`got: ${text}`)),
+);
 ```
 
 - 名前空間を設定しないまま組み立てると名前が `":コマンド名"` になるので、
@@ -143,3 +150,18 @@ new CustomCommandBuilder()
 - デフォルト設定は元のまま: `cheatsRequired: true`
   （`CustomCommandConfig.defaultSettings`。Builder ごとに
   `.setCheatsRequired(false)` で上書きできる）。
+
+## その他の core（2027-01-01 追加）
+いずれも stable API のみ使用。サブパスから import する:
+- `core/PlayerStore`: 退出時自動クリーンアップ付きプレイヤー状態ストア
+  （`createPlayerStore` / `PlayerStore`）。
+- `core/CooldownManager`: グローバル用 `CooldownManager` と
+  PlayerStore ベースの `PlayerCooldown`。
+- `core/ActionBarManager`: 優先度付き合成・一時メッセージ・競合ミュートを
+  備えたアクションバー調停役（TaskScheduler + PlayerStore 依存）。
+
+## utils（src/utils/）
+`utils` ルートは Logger / Time / Common / Math / DynamicPropertyBuilder を
+re-export する。TPS は import 時に `system.runInterval` が回り始める
+副作用があるため、ルートには含めず `utils/TPS` サブパス専用。
+各部品は `utils/Logger` 等のサブパスからも import できる。

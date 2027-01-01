@@ -4,8 +4,11 @@
 // startup を購読するなど、読み込み自体に副作用がある部品を含むため、
 // ルート経由で全部入りになるのを避けている）。
 // - EventManager: ライン別のサブパスから import する:
-//     "@hosikuzu/shared/core/EventManager/stable"（stable 2.10.0 ライン）
+//     "@hosikuzu/shared/core/EventManager/stable"（stable 2.12.0 ライン）
 //     "@hosikuzu/shared/core/EventManager/beta"（beta ライン）
 // - Scheduler: "@hosikuzu/shared/core/Scheduler"
 // - CustomCommandManager: "@hosikuzu/shared/core/CustomCommandManager"
+// - PlayerStore: "@hosikuzu/shared/core/PlayerStore"
+// - CooldownManager: "@hosikuzu/shared/core/CooldownManager"
+// - ActionBarManager: "@hosikuzu/shared/core/ActionBarManager"
 export {};
